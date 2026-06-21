@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------
+# Virtual environments
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Data & artifacts — NOT tracked (this directory is ~59 GB locally:
+# multi-GB dataset zips, extracted images, training subsets).
+# See README for how to obtain/place the data.
+# ---------------------------------------------------------------------------
+artifact/
+
+# ---------------------------------------------------------------------------
+# Experiment outputs — timestamped runs and saved model weights are large
+# and reproducible; keep the folder (.gitkeep) but not its contents.
+# ---------------------------------------------------------------------------
+outputs/*/
+!outputs/.gitkeep
+
+# Generated figures live in subfolders; keep the final figures committed
+# directly under figures/ but ignore any per-run subfolders.
+figures/*/
+!figures/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Model weights — pretrained weights auto-download; trained weights are
+# reproduced by the training scripts.
+# ---------------------------------------------------------------------------
+*.pt
+*.pth
+*.onnx
+
+# ---------------------------------------------------------------------------
+# Notebooks with embedded outputs
+# ---------------------------------------------------------------------------
+notebooks/*.ipynb
+
+# ---------------------------------------------------------------------------
+# LaTeX build artifacts (keep .tex / .bib / .pdf, drop the rest)
+# ---------------------------------------------------------------------------
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.lof
+*.lot
+*.brf
+
+# ---------------------------------------------------------------------------
+# OS / IDE
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.suo
+*.user

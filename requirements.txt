@@ -1,0 +1,13 @@
+# Core scientific stack — pinned for exact reproducibility
+# torch and torchvision are installed separately via setup.ps1 (CUDA wheel)
+numpy==2.4.4
+pandas==2.3.3
+scipy==1.17.1
+matplotlib==3.10.8
+seaborn>=0.13.2
+tqdm>=4.65.0
+pyyaml>=6.0.2
+loguru>=0.7.3
+
+# Installed after torch (depends on torch at runtime):
+# ultralytics>=8.0.0

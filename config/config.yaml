@@ -1,0 +1,82 @@
+project:
+  name: "Beyond Detection Parity"
+  seed: 42
+  version: "0.1.0"
+
+paths:
+  data_root:    "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data"
+  # labels_dir is the root that contains RQ1_overall/ and RQ2_partitioned/
+  labels_dir:   "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data/labels"
+  images_dir:   "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data/overall/overall"
+  outputs_dir:  "C:/Users/LENOVO/Desktop/Beyond Detection Parity/outputs"
+  figures_dir:  "C:/Users/LENOVO/Desktop/Beyond Detection Parity/figures"
+
+# Actual dataset directory names as they appear on disk (from Li et al. zip)
+datasets:
+  - name: bdd100k
+    demographics: [gender, age, skin]
+  - name: citypersons
+    demographics: [gender, age]
+  - name: eurocity_day
+    demographics: [gender, age]
+  - name: eurocity_night
+    demographics: [gender, age]
+
+detectors:
+  - yolox
+  - retinanet
+  - faster_rcnn
+  - cascade_rcnn
+  - alfnet
+  - prnet
+  - csp
+  - mgan
+
+phase1:
+  iou_threshold: 0.5
+  primary_dataset: bdd100k           # only dataset with skin-tone labels
+  primary_detector: yolox
+  primary_demographic: skin          # most interesting axis first
+  num_folds: 10                      # results_0 … results_9 in Li et al.
+  dry_run_n: 100                     # images to use in --dry_run mode
+  # Bins calibrated to the actual Li et al. instance height distribution.
+  # All annotated pedestrians are >=114 px tall (faces must be legible for
+  # demographic labeling), so standard PASCAL VOC bins [0,32,96] collapse
+  # everything into one bin. These quartile-based splits (Q1/Q3 from bdd100k
+  # skin-tone dry run, N=150) give a three-way split within the real range.
+  # Recompute with the full dataset if the percentiles shift materially.
+  scale_bins:
+    short:  [0,   184]               # < Q1 of annotated pedestrian heights
+    medium: [184, 271]               # Q1-Q3
+    tall:   [271, 99999]             # > Q3
+  bootstrap_n: 10000                 # bootstrap iterations for CIs
+  significance_alpha: 0.05
+
+demographic_labels:
+  gender:
+    0: male
+    1: female
+  age:
+    0: adult
+    1: child
+  skin:
+    0: light
+    1: dark
+
+phase2:
+  model: yolov8n
+  img_size: 416
+  batch_size: 8
+  epochs: 50
+  lr0: 0.01
+  weight_group_update_freq: 1       # epochs between DWBBR weight updates
+
+plotting:
+  font_family: "Times New Roman"
+  dpi: 300
+  single_col_width: 3.5             # inches — CVPR single column
+  double_col_width: 7.0             # inches — CVPR double column
+  colors:
+    group_0: "#2196F3"              # blue
+    group_1: "#F44336"              # red
+    neutral:  "#9E9E9E"             # gray

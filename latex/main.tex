@@ -1,0 +1,119 @@
+% CVPR 2026 Paper Template
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE
+% \usepackage{cvpr}              % Camera-ready
+\usepackage[review]{cvpr}        % Review version
+% \usepackage[pagenumbers]{cvpr} % arXiv version
+
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,
+            allcolors=cvprblue]{hyperref}
+
+%%%%%%%%% PAPER ID
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE
+\title{Beyond Detection Parity: Achieving Local Precision
+Parity in YOLO via Demographic-Weighted Bounding Box
+Regression}
+
+%%%%%%%%% AUTHORS
+\author{Abel Adissu \quad Anwar Gashaw \quad Dawit Kindeia \\
+Addis Ababa University, Addis Ababa, Ethiopia \\
+{\tt\small GSR/7389/18 \quad GSR/8817/18 \quad GSR/5438/18}
+}
+
+\begin{document}
+\maketitle
+
+%% ---- Front matter -----------------------------------------
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_relatedwork}
+\input{sec/3_method}
+\input{sec/4_experiments}
+
+%% ---- Figure 1 (full-width, two-column) --------------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth, height=0.42\textheight,
+                   keepaspectratio]
+    {figures/fig1_phase1_gap_bars_final}
+  \caption{Localization parity audit across 4 datasets and
+    3 detectors.
+    \textbf{(a)}~Gender axis: female pedestrians have lower
+    IoU than male in all 12 dataset--detector cells
+    (11/12 significant at $p{<}0.05$, marked~$\star$).
+    \textbf{(b)}~Age axis: child pedestrians have lower IoU
+    than adults in all 12 cells (11/12 significant).
+    All gaps survive scale-stratified confounder control
+    (\cref{sec:confounder}).}
+  \label{fig:phase1}
+\end{figure*}
+
+%% ---- Figure 4 (full-width, two-column) --------------------
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_qual_examples_final}
+  \caption{Representative examples of localization parity violation on
+    BDD100K\@. Ground-truth boxes (solid green), predicted boxes (dashed;
+    \textcolor{blue}{blue} = male, \textcolor{red}{pink} = female) with
+    IoU annotated. In each panel the female and male pedestrians are matched
+    in height ($\pm$20\%) and scene position, ruling out scale and distance
+    as confounders. Female pedestrians consistently receive looser predicted
+    boxes than males in the same scene. Gaps shown are $-2.31$, $-2.44$,
+    $-1.85$, and $-1.48$\,pp, bracketing the group mean of $-1.40$\,pp.
+    All predictions are from the unmodified baseline detector.}
+  \label{fig:qual}
+\end{figure*}
+
+%% ---- Results ----------------------------------------------
+\input{sec/5_results}
+
+%% ---- Figure 2 (single-column) ----------------------------
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]
+    {figures/fig2_training_gap_convergence_final}
+  \caption{DWBBR training dynamics over 50 epochs.
+    The female--male training CIoU gap (blue, left axis)
+    narrows from $-2.82$~pp at epoch~1 to $-1.50$~pp at
+    epoch~50 ($-46.8\%$ relative reduction).
+    The female loss weight $w_{\text{female}}$
+    (pink, right axis) decays correspondingly as the gap
+    self-corrects under the DWBBR formulation.}
+  \label{fig:convergence}
+\end{figure}
+
+%% ---- Figure 3 (single-column) ----------------------------
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]
+    {figures/fig3_val_ciou_comparison_final}
+  \caption{Per-group validation CIoU (mean $\pm$ 95\%~CI)
+    for DWBBR and baseline on the BDD100K val subset.
+    Grey shading marks the minority groups of interest
+    (female, child).
+    Female gap vs.\ male: DWBBR $-2.74$~pp,
+    Baseline $-1.52$~pp ($p{=}0.71$, ns).
+    Child ($n{=}17/16$): gap vs.\ adult DWBBR $-1.43$~pp,
+    Baseline $-0.31$~pp; wide CIs reflect small sample
+    size (see \cref{sec:limitations}).}
+  \label{fig:valciou}
+\end{figure}
+
+%% ---- Conclusion -------------------------------------------
+\clearpage
+\input{sec/6_conclusion}
+
+%% ---- References -------------------------------------------
+\small
+\bibliographystyle{plain}
+\bibliography{main}
+
+\end{document}

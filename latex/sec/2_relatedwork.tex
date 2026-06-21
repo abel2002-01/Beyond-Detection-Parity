@@ -1,0 +1,56 @@
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textbf{Fairness in pedestrian detection.}
+Wilson~\etal~\cite{wilson2019predictive} first documented
+AP disparities across Fitzpatrick skin tone groups on
+BDD100K, finding the gap persists after controlling for
+time of day and occlusion. Li~\etal~\cite{li2025bias}
+extend this to eight detectors across gender, age, and
+skin tone on 8,311 annotated images, reporting children
+are undetected 20\% more than adults. Brandao~\cite{brandao2019age}
+showed all 24 top Caltech benchmark methods exhibit
+significantly higher miss rates on children. All prior
+work measures binary detection outcomes; localization
+quality is not examined.
+
+\noindent\textbf{Pose and occlusion fairness.}
+Khoshkdahan~\etal~\cite{khoshkdahan2025overallaccuracy}
+study how leg status, elbow position, and joint occlusion
+affect detection across YOLO variants and dedicated
+pedestrian detectors. Their fairness axis is structural
+pose, not demographic identity; their metric is miss rate.
+Our work is complementary: we examine what happens after
+the detection decision is made.
+
+\noindent\textbf{Confounder control.}
+Sudhakar~\etal~\cite{sudhakar2023icon2} demonstrate that
+raw AP gaps may be explained by instance scale and
+occlusion. We adopt their stratified evaluation framework
+and report LP gaps both raw and confounder-controlled.
+
+\noindent\textbf{Fairness generalization.}
+Sagawa~\etal~\cite{sagawa2020distributionally} show that
+group reweighting trained to minimise worst-group loss can
+fail under distribution shift, a finding this paper extends
+to the bounding box regression setting.
+Koh~\etal~\cite{koh2021wilds} demonstrate through the WILDS
+benchmark that accuracy gaps between demographic groups
+systematically widen when models are deployed on data from
+different distributions than their training set, establishing
+distribution shift as a central challenge for fair deployment.
+Liu~\etal~\cite{liu2021just} show that naive instance
+reweighting is insufficient for group robustness and propose
+training twice on upweighted failure cases as a more effective
+alternative, directly motivating the identification of
+single-stage loss reweighting limitations as a finding rather
+than a failure in the present work.
+Together, these results situate the
+fairness--generalization gap we observe as an instance of a
+broader phenomenon in robust machine learning.
+
+\noindent\textbf{Loss reweighting for fairness.}
+Group-inverse-frequency reweighting is established in
+classification fairness. We apply this principle to the
+continuous bounding box regression branch of a detector
+--- a setting where it has not previously been studied.

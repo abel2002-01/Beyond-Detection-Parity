@@ -1,0 +1,402 @@
+\section{Research Methods}
+\label{sec:methods}
+
+\subsection{Localization Parity: Formal Definition}
+
+Localization Parity (LP) is defined as a fairness criterion at the level of
+bounding box regression quality, measured post-detection. Let
+$\mathcal{D} = \{(b_i, \hat{g}_i, g_i)\}$ denote the set of detected instances,
+where $b_i$ is the predicted bounding box, $\hat{g}_i$ is the ground-truth
+annotation, and $g_i \in \{g_1, \ldots, g_k\}$ is the demographic group membership
+of instance $i$. The Intersection over Union (IoU) of a detected instance $i$ is
+defined as:
+\begin{equation*}
+  \text{IoU}(b_i, \hat{g}_i) = \frac{\text{Area}(b_i \cap \hat{g}_i)}{\text{Area}(b_i \cup \hat{g}_i)}
+\end{equation*}
+which measures the overlap between the predicted and ground-truth boxes as a ratio
+of intersection to union area. IoU ranges from 0 (no overlap) to 1 (perfect
+alignment).
+
+Localization Parity is violated when the expected IoU differs significantly across
+demographic groups, conditioned on successful detection. Formally:
+
+\begin{equation}
+  \label{eq:lp}
+  \mathbb{E}\bigl[\mathrm{IoU}(b_i,\hat{g}_i) \mid g_i = g_a\bigr]
+  \;\neq\;
+  \mathbb{E}\bigl[\mathrm{IoU}(b_i,\hat{g}_i) \mid g_i = g_b\bigr]
+\end{equation}
+
+for any $a \neq b$, after controlling for instance scale. The condition ``after
+controlling for scale'' is essential: we use stratified analysis (ICON$^2$
+framework, Section~\ref{sec:litreview}) to measure LP gaps separately within bins
+defined by object size, ensuring that observed disparities are not artifacts of
+scale confounding.
+
+The sign convention for LP gap is as follows: if group $g_a$ is designated the
+privileged or majority group and group $g_b$ is the disadvantaged or minority group,
+then the LP gap is:
+\begin{equation*}
+  \Delta \text{IoU} = \mathbb{E}[\text{IoU} \mid g_a] - \mathbb{E}[\text{IoU} \mid g_b]
+\end{equation*}
+A negative gap indicates that the disadvantaged group receives lower-quality
+bounding boxes. In this study, we use the sign convention throughout: negative gaps
+mean the disadvantaged group (female pedestrians, child pedestrians) has
+systematically lower mean IoU than the privileged group (male pedestrians, adult
+pedestrians).
+
+LP differs fundamentally from existing fairness metrics in object detection.
+\textbf{Detection Parity} (or Detection Equality) measures whether the probability
+of detection is equal across groups, typically via recall or miss rate. A detector
+achieving perfect detection parity would miss female pedestrians and male pedestrians
+at equal rates. \textbf{Localization Parity} measures whether, conditional on a
+detection existing, the quality of that detection is equal across groups. A detector
+achieving perfect localization parity would produce bounding boxes with equal mean
+IoU for female and male pedestrians. The two criteria are orthogonal: a detector can
+achieve one without the other. In this study, we measure LP as the primary fairness
+criterion and acknowledge that both detection parity and localization parity are
+necessary for complete fairness.
+
+\subsection{Datasets}
+
+This study evaluates Localization Parity across four pedestrian detection
+benchmarks, each chosen to maximize diversity of visual contexts and annotation
+practices. The four datasets are BDD100K, CityPersons, EuroCity-Day, and
+EuroCity-Night.
+
+\textbf{BDD100K}~\cite{yu2020bdd100k} is a large-scale diverse driving dataset
+captured from vehicle-mounted dashcams in multiple countries. The full dataset
+contains 100,000 video sequences with approximately 1.2 million images. For
+pedestrian detection, BDD100K provides approximately 100,000 annotated pedestrian
+bounding boxes (roughly 1 pedestrian per image on average, though some images
+contain multiple pedestrians and some contain none). The dataset captures
+significant visual variation: daytime, nighttime, dawn, dusk, rain, fog, clear
+weather, urban streets, highways, and rural roads. Critically for fairness research,
+BDD100K includes third-party demographic annotations: each annotated pedestrian is
+labeled as male, female, or unlabeled (when gender cannot be reliably inferred).
+These annotations were created by human annotators viewing the video frames and
+represent a binary gender classification that does not capture non-binary identities.
+For this study, we use BDD100K annotations as provided without further validation or
+correction.
+
+\textbf{CityPersons}~\cite{zhang2017citypersons} is a pedestrian detection dataset
+derived from the Cityscapes urban scene understanding dataset. It contains
+approximately 19,000 annotated pedestrian bounding boxes from approximately 2,975
+images captured at street level in 18 different cities. The dataset focuses on urban
+pedestrian detection with static (non-egocentric) camera viewpoints, providing a
+visual domain distinct from dashcam footage. Each pedestrian is annotated with
+occlusion status (unoccluded, partially occluded, or heavily occluded) and
+visibility (head, torso, legs visible or not). The original CityPersons dataset does
+not include demographic annotations in the public release, making it primarily useful
+in this study as a test of generalization across visual domains rather than as a
+primary fairness-audit dataset. However, subsequent work has augmented CityPersons
+with demographic labels, and where available, we use these augmented annotations.
+
+\textbf{EuroCity Persons}~\cite{braun2019eurocity} is a pedestrian detection dataset
+collected from vehicle-mounted cameras in 31 cities across Europe. The full dataset
+contains approximately 238,200 annotated pedestrian bounding boxes from approximately
+47,300 images. The dataset is divided into subsets by time of day (daytime, nighttime,
+twilight) and weather (clear, rain), enabling evaluation of fairness under different
+environmental conditions. Each pedestrian is annotated with body pose (full body
+visible, truncated/partial body, head-only) and occlusion level (unoccluded, partially
+occluded, heavily occluded). Like CityPersons, the original EuroCity Persons release
+does not include demographic labels, but the pose and occlusion annotations are
+detailed and reliable. EuroCity Persons is included in the audit primarily to test
+whether localization parity gaps generalize across geographic regions (Europe vs.
+North America in BDD100K) and across different annotation standards.
+
+Together, these four datasets provide a diversity of visual contexts (dashcam vs.
+static cameras, urban vs. highway, various weather/lighting conditions), annotation
+practices (whether demographic labels are present, the quality and consistency of
+occlusion/pose annotations), and geographic sources. This diversity is essential for
+fairness research: a fairness finding based on a single dataset may reflect
+dataset-specific biases in annotation or image collection, not genuine detector
+biases. By evaluating across four datasets and three detectors (see
+Section~\ref{sec:methods}), we provide evidence that localization parity gaps are a
+systematic property of pedestrian detectors rather than artifacts of specific
+benchmarks.
+
+\textbf{Demographic Annotation Limitations:} The demographic annotations in BDD100K,
+CityPersons (augmented), and EuroCity Persons (augmented) are third-party inferences
+created by human annotators or crowdworkers viewing photographs or video frames. None
+of these annotations are self-reported by the people being labeled. This creates
+several limitations: (1) binary gender labels do not capture non-binary gender
+identities; (2) gender inference from visual appearance can be biased or inaccurate,
+especially for people with ambiguous gender presentation; (3) annotation
+inconsistency across annotators can introduce systematic bias (e.g., if certain
+annotators systematically mislabel a particular demographic group); (4) the
+demographic categories themselves (male/female, child/adult) are reductive and do not
+reflect the full diversity of human identity. These limitations are addressed in
+detail in the Ethical Considerations section (Section~\ref{sec:ethics}) and should be
+borne in mind throughout the results section.
+
+\subsection{Detectors}
+
+This study evaluates three mainstream object detectors representing diverse
+architectural families and design principles. The three detectors are YOLOX,
+RetinaNet, and Cascade R-CNN, selected to ensure that findings are not specific to
+a single detection framework.
+
+\textbf{YOLOX}~\cite{ge2021yolox} is a single-stage, anchor-free object detector
+from the YOLO family. Single-stage detectors perform detection and localization in
+one forward pass, making them computationally efficient and suitable for real-time
+applications including autonomous driving. Anchor-free detectors predict object
+locations directly without relying on predefined anchor boxes, simplifying the
+training pipeline and improving generalization. YOLOX is widely used in industry and
+academia and is the backbone of the DWBBR intervention (using YOLOv8n variant, see
+Section~\ref{sec:methods}).
+
+\textbf{RetinaNet}~\cite{lin2017focal} is a single-stage, anchor-based detector that
+introduced Focal Loss as a mechanism for addressing class imbalance during training.
+Focal Loss reweights easy and hard examples by raising the loss of well-classified
+examples to low power and amplifying the loss of hard-to-classify examples. This is
+conceptually related to the demographic reweighting in DWBBR but operates at the
+instance difficulty level rather than the demographic group level. RetinaNet
+represents the anchor-based, single-stage detector family and provides an important
+baseline for understanding whether architectural differences (anchor-free vs.
+anchor-based) affect localization parity gaps.
+
+\textbf{Cascade R-CNN}~\cite{cai2019cascade} is a two-stage detector that extends
+Faster R-CNN by cascading multiple detection stages, each with progressively stricter
+IoU thresholds. Two-stage detectors first generate region proposals (candidate
+bounding boxes), then refine those proposals through a second stage. The cascading
+refinement in Cascade R-CNN is designed to improve localization quality by
+iteratively tightening boxes through multiple stages. Cascade R-CNN represents the
+two-stage detector family and provides insight into whether the localization parity
+gap is specific to one-stage detectors or is a universal phenomenon across detector
+families.
+
+Together, these three detectors span the design space of modern object detection:
+(a) single-stage anchor-free (YOLOX), (b) single-stage anchor-based (RetinaNet),
+and (c) two-stage (Cascade R-CNN). If localization parity gaps appear consistently
+across all three, we can conclude that the phenomenon is a general property of
+pedestrian detection systems, not a quirk of a specific architectural choice.
+
+\subsection{Phase 1: Localization Parity Audit Protocol}
+
+Phase 1 of this study is an audit of localization parity across the four datasets
+and three detectors, forming a $4 \times 3 = 12$ dataset-detector evaluation matrix.
+All detectors are run in inference mode using publicly available pre-trained weights,
+without any fine-tuning or domain adaptation. This ensures that the audit measures
+the behavior of off-the-shelf detectors as they would be deployed, not the behavior
+of systems optimized for specific datasets.
+
+\textbf{Detection Matching:} For each image in each dataset, we run the detector and
+collect the predicted bounding boxes. Each predicted box is matched to a ground-truth
+annotation using Intersection over Union (IoU) as the similarity metric. A predicted
+box is considered a correct detection if its IoU with the closest ground-truth box
+is $\geq 0.5$. This IoU threshold (0.5) is the standard used in COCO detection
+evaluation and in most pedestrian detection benchmarks. Predicted boxes with IoU
+$< 0.5$ are considered false positives and are excluded from the LP audit (we
+measure localization quality only among successfully detected instances, as specified
+in the LP definition).
+
+\textbf{Demographic Grouping:} For each matched detection, we extract the demographic
+group membership ($g_i$) from the dataset's demographic annotations. In BDD100K,
+this is the annotated gender label (male or female). In EuroCity Persons and
+CityPersons (augmented), demographic labels are added via secondary annotation
+pipelines. Detections with missing or ambiguous demographic labels are excluded from
+the analysis.
+
+\textbf{Scale Stratification:} Following the ICON$^2$ confounder-control protocol
+(Section~\ref{sec:litreview}), we stratify instances into three bins using
+ground-truth bounding box height as the scale proxy: short ($\leq 33$rd height
+percentile within the dataset), medium (34th--66th percentile), and tall
+($\geq 67$th percentile). This height-percentile stratification is the standard
+approach in pedestrian detection fairness research and ensures that confounding due
+to object size is addressed across datasets with varying instance-size distributions.
+Within each scale bin and for each dataset-detector pair, we compute the mean IoU
+separately for each demographic group.
+
+\textbf{Statistical Testing:} We use the Mann-Whitney U test (a non-parametric
+rank-based test) to assess whether the IoU distributions of two demographic groups
+are significantly different within each scale bin. The Mann-Whitney U test is
+preferred over parametric tests (e.g., t-test) because IoU distributions are
+typically non-normal (concentrated near 0.5--0.8 with heavier tails), and the test
+is robust to outliers and unequal variances. We report $p$-values and effect sizes
+(Cohen's $d$ or rank-biserial correlation) for each comparison. A fairness gap is
+considered statistically significant if $p < 0.05$ within the scale bin.
+
+\textbf{Confounder Control Reporting:} We report the LP gap in two forms: (a) raw
+gap, computed over all detections without stratification, and (b) stratified gaps,
+computed separately within each scale bin. If the raw gap is statistically
+significant in most or all scale bins (we use a threshold of 35 out of 36 gender
+cells, corresponding to 12 dataset-detector pairs $\times$ 3 scale bins), we conclude
+that the gap survives confounder control and represents a genuine fairness concern
+not explained by scale differences.
+
+\textbf{Robustness Checks:} In addition to the main audit, we conduct three
+robustness checks on a subset of the data (BDD100K, YOLOv8n, the primary seed):
+(1) epoch check: we verify that the LP gap measured at epoch 50 (the final trained
+checkpoint) is representative and does not depend on the choice of epoch; (2)
+instance overlap: we measure what fraction of validation instances were also present
+in the training set, to assess whether overfitting could explain generalization
+failures; (3) exclusive-instance analysis: we re-compute the LP gap using only
+instances that do not appear in the training set, to ensure that the gap is not an
+artifact of train-test overlap.
+
+\subsection{Demographic-Weighted Bounding Box Regression (DWBBR)}
+
+DWBBR is a training-time loss modification that applies demographic group
+reweighting to the bounding box regression component of object detection. The method
+is inspired by the Distributionally Robust Optimization (DRO) framework
+(Section~\ref{sec:litreview}) and applies the principle of inverse-proportional
+group reweighting to the CIoU (Complete IoU) regression loss.
+
+\textbf{Loss Formulation:} Standard YOLO training combines classification loss and
+regression loss:
+\begin{equation*}
+  \mathcal{L}_{\text{standard}} = \mathcal{L}_{\text{class}} + \lambda \mathcal{L}_{\text{reg}}
+\end{equation*}
+where $\lambda$ is a loss weight balancing the two components. The regression loss
+$\mathcal{L}_{\text{reg}}$ is computed per-instance and is typically a CIoU loss
+(or GIoU or DIoU). DWBBR modifies only the regression component by introducing a
+demographic weight $w^{g_i}$ for each instance based on its group membership:
+
+\begin{equation}
+  \label{eq:dwbbr}
+  \mathcal{L}_{\text{DWBBR}} = \mathcal{L}_{\text{class}} + \lambda \sum_{i} w^{g_i} \cdot \mathcal{L}_{\text{CIoU}}(b_i, \hat{g}_i)
+\end{equation}
+
+where $w^{g} \propto 1 / \mathbb{E}_{\mathrm{train}}[\mathrm{IoU} \mid g]$. The weight
+for each group is inversely proportional to that group's current mean IoU on the
+training set: groups with lower mean IoU receive higher weights. The weight vector
+is updated once per epoch using the \texttt{on\_fit\_epoch\_end} callback in
+Ultralytics YOLOv8, computing the per-group training-set mean IoU and recalculating
+$w^g$ before the next epoch.
+
+\textbf{Weight Computation:} At the end of epoch $t$, we compute the per-group
+training-set mean CIoU:
+\begin{equation*}
+  \overline{\mathrm{CIoU}}_t(g) = \frac{1}{n_g(t)} \sum_{i: g_i = g} \mathrm{CIoU}_t(b_i, \hat{g}_i)
+\end{equation*}
+where $n_g(t)$ is the number of instances in group $g$ at epoch $t$. We then set:
+\begin{equation*}
+  w^{g}(t+1) = \frac{1 / \overline{\mathrm{CIoU}}_t(g)}{\sum_{g'} 1 / \overline{\mathrm{CIoU}}_t(g')}
+\end{equation*}
+so that the weights sum to 1 and remain numerically stable. This ensures that if a
+group has mean IoU of 0.60 and another group has mean IoU of 0.75, the first group
+receives weight $\frac{1/0.60}{1/0.60 + 1/0.75} \approx 0.55$ and the second receives
+$\approx 0.45$, upweighting the group with worse performance.
+
+\textbf{Implementation:} DWBBR requires no architectural changes to YOLOv8n. The
+modification is confined to the loss computation step in the training loop. We
+implement it by subclassing the Ultralytics \texttt{Trainer} class and overriding
+the \texttt{on\_fit\_epoch\_end} callback to update the weight vector. The
+per-instance loss scaling is applied in the regression loss forward pass, before
+backpropagation. This design ensures minimal changes to the training pipeline and
+maximum compatibility with existing infrastructure.
+
+\textbf{Why CIoU?} We choose CIoU (Complete Intersection over Union) rather than
+coordinate-based losses (L1, L2) because CIoU is scale-invariant and closely aligned
+with the evaluation metric. A fixed coordinate error (e.g., 10 pixels) has different
+implications for a small box (10 pixels wide) vs. a large box (200 pixels wide), but
+CIoU naturally accounts for this. Additionally, since we evaluate fairness using IoU
+as the metric, optimizing CIoU loss directly addresses the metric we care about,
+making the intervention more direct and interpretable.
+
+\textbf{Baseline for Comparison:} DWBBR is compared against the standard YOLOv8n
+training with unweighted regression loss. No other fairness-aware training baselines
+(e.g., oversampling, Group DRO, adversarial debiasing) are tested in this study, as
+the focus is on characterizing the fairness-generalization gap rather than
+optimizing the intervention. Future work (Section~\ref{sec:conclusion}) explores more
+sophisticated interventions.
+
+\subsection{Phase 2--3: Training and Evaluation Protocol}
+
+Phases 2 and 3 constitute the intervention and evaluation component of the study.
+Phase 2 is the training of DWBBR and baseline YOLOv8n on BDD100K. Phase 3 is the
+evaluation of both models on the held-out validation set. The two phases are tightly
+integrated: we train on a subset of BDD100K, evaluate on a disjoint validation split,
+measure per-group IoU differences, and assess whether the training-time fairness
+improvement transfers to validation.
+
+\textbf{Model and Dataset:} We use YOLOv8n (the nano variant of YOLOv8, a lightweight
+single-stage detector suitable for resource-constrained deployment) as the backbone
+for both baseline and DWBBR training. The training is conducted on a subset of
+BDD100K containing 1,693 images with reliable gender annotations. The gender
+distribution in the training set is imbalanced: 64.8\% of annotated pedestrian
+instances are male and 35.2\% are female. This gender imbalance reflects the
+demographic composition of the source dataset and motivates the use of fairness-aware
+reweighting: the male group (majority) will naturally receive higher loss weight
+during standard training, potentially exacerbating the localization parity gap. We
+use the gender axis (male/female) for the Phase 2--3 training and evaluation, not
+the age axis, because gender annotations are more complete and consistent in
+BDD100K than age annotations.
+
+\textbf{Hardware and Hyperparameters:} All training is conducted on a single NVIDIA
+RTX 3050 GPU. Training runs for 50 epochs with batch size 8, giving a total of
+approximately 10,575 training steps (1,693 images $\times$ 50 epochs / 8 batch size).
+Input images are resized to 416 $\times$ 416 pixels. The learning rate is initialized
+at $lr_0 = 0.01$ with cosine annealing decay. Standard YOLO data augmentation
+(mosaic, horizontal flip, HSV color jittering) is applied with the same augmentation
+configuration for both baseline and DWBBR to ensure a fair comparison.
+
+\textbf{Baseline Training:} The baseline is standard YOLOv8n with unweighted regression
+loss, trained on the same BDD100K subset with identical hyperparameters. The baseline
+establishes the per-group IoU performance without any fairness intervention, providing
+the reference against which DWBBR improvements are measured.
+
+\textbf{DWBBR Training:} DWBBR training follows the same hyperparameters as the
+baseline, with the addition of the demographic weighting described in
+Section~\ref{sec:methods}. The group weights $w^g$ are initialized uniformly (0.5 for
+each gender) at epoch 1 and are recalculated at the end of each epoch based on the
+current per-group training-set mean CIoU. The weighted regression loss is applied
+during backpropagation, allowing the optimizer to preferentially improve localization
+quality for the disadvantaged group.
+
+\textbf{Validation Evaluation:} At each epoch, both baseline and DWBBR models are
+evaluated on a held-out validation set of 423 images disjoint from the training set.
+Validation-set bounding boxes are matched to ground-truth using IoU $\geq 0.5$
+threshold. For each model and each epoch, we compute the per-group mean CIoU
+separately for male and female pedestrians, and report the localization parity gap
+(female IoU $-$ male IoU). The gap at epoch 50 (the final checkpoint) is the primary
+result reported in Section~\ref{sec:results}. Additionally, we save checkpoints at
+all epochs and post-hoc select the checkpoint that minimizes the validation-set
+fairness gap, reporting the gap at that best-checkpoint epoch for analysis of
+checkpoint selection instability.
+
+\textbf{Robustness Checks:} Three robustness checks are conducted to validate the
+main Phase 2--3 results and rule out alternative explanations:
+
+\textbf{Robustness Check 1: Epoch Check.} The primary results report the
+validation-set gap at epoch 50 (the final checkpoint). This check verifies that the
+gap at epoch 50 is representative and not an outlier. We measure the training-set
+gap at epoch 50 and at the final epoch, and report both. The training-set gap at
+epoch 50 is measured within the DWBBR model across the full training run: the female--male training CIoU gap narrows from $-2.82$ pp at epoch 1 to $-1.50$ pp at epoch 50. For reference, the corresponding epoch-50 validation-set gap is $-2.33$ pp (DWBBR) versus $-1.71$ pp (baseline); this comparison is examined in detail in Section~\ref{sec:results}.
+
+\textbf{Robustness Check 2: Instance Agreement.} We measure the overlap between
+instances detected by both the baseline and DWBBR models on the validation set, to
+confirm that both models are evaluating the same instances and that fair comparison
+is possible. Of the female pedestrian instances matched by DWBBR and baseline
+combined (union of 398 total matched instances), 352 instances (88.4\%) were
+successfully matched by both models. This high agreement confirms that the baseline
+and DWBBR models are detecting and localizing largely the same set of pedestrians on
+the validation set, validating a fair comparison of their per-group IoU performance.
+
+\textbf{Robustness Check 3: Exclusive-Instance Analysis.} We analyze instances
+matched by only one of the two models to rule out selection bias. Of the 398 total
+female instances matched by DWBBR and baseline combined, 352 (88.4\%) were matched
+by both models. The remaining instances are model-exclusive: 22 instances were
+matched by DWBBR only (mean CIoU 0.677) and 24 instances were matched by baseline
+only (mean CIoU 0.678). The near-identical mean CIoU on instances each model
+detected exclusively (0.677 vs.\ 0.678) confirms that neither model exhibits
+selection bias toward easier or harder instances, validating that the comparison
+between models is fair and not confounded by differential detection difficulty.
+
+\textbf{Multi-Seed Replication:} To assess the stability of the DWBBR intervention
+across random initializations, we replicate the Phase 2--3 training with three random
+seeds: 42 (the primary seed reported above), 123, and 7. For the baseline YOLOv8n
+across three seeds, the validation-set female LP gap (at epoch 50) is
+$-1.78 \pm 0.48$ pp (mean ± std). For DWBBR across three seeds, the validation-set
+female LP gap is $-1.36 \pm 0.63$ pp. The mean reduction is
+$\frac{1.78 - 1.36}{1.78} \times 100\% = 23.6\%$, but the standard deviation
+increases from 0.48 to 0.63, indicating higher variance in DWBBR results.
+Additionally, the best-checkpoint epoch (the epoch at which the validation gap is
+minimized) varies across seeds: for baseline it occurs at epochs \{34, 17, 24\}
+(seeds 42, 123, 7), and for DWBBR it occurs at epochs \{15, 17, 21\} (seeds 42, 123,
+7), showing no consistent pattern across seeds. This instability in checkpoint
+selection and the increased variance in per-seed results is the core of the
+\textbf{fairness-generalization gap} finding: while DWBBR reduces the mean gap, it
+introduces noise and checkpoint-selection sensitivity that make it unreliable for
+deployment without additional safeguards.

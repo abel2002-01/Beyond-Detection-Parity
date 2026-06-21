@@ -1,0 +1,32 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Localization Parity}
+
+Let $\mathcal{D} = \{(b_i, \hat{g}_i, g_i)\}$ denote the
+set of detected instances, where $b_i$ is the predicted
+box, $\hat{g}_i$ the ground-truth box, and
+$g_i \in \{g_1, \ldots, g_k\}$ the demographic group.
+Localization Parity is violated when:
+\begin{equation}
+\mathbb{E}[\text{IoU}(b_i,\hat{g}_i) \mid g_i = g_a]
+\neq
+\mathbb{E}[\text{IoU}(b_i,\hat{g}_i) \mid g_i = g_b]
+\end{equation}
+for any $a \neq b$, after controlling for instance scale
+and occlusion level.
+
+\subsection{Demographic-Weighted Bounding Box Regression}
+
+We modify the YOLOv8 regression loss by scaling each
+instance's IoU loss by a group-specific weight:
+\begin{equation}
+\mathcal{L}_\text{DWBBR}
+= \sum_i w^{g_i} \cdot \mathcal{L}_\text{IoU}(b_i, \hat{g}_i)
+\end{equation}
+where $w^g \propto 1 / \mathbb{E}_\text{train}[\text{IoU} \mid g]$,
+updated once per epoch from per-epoch training CIoU. Groups
+with lower mean localization quality receive higher loss
+weight. No architectural change is required; the
+modification is confined to the loss computation step in
+the Ultralytics YOLOv8 training loop.

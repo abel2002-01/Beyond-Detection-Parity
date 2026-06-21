@@ -1,0 +1,286 @@
+% ============================================================
+%  Section 5 — Results
+%  Numbers: Phase 1 from outputs/phase1_batch_20260520_022214/
+%           Phase 2/3 from outputs/phase2/ and outputs/phase3/
+% ============================================================
+
+\section{Results}
+\label{sec:results}
+
+% ------------------------------------------------------------------
+\subsection{Phase~1: Localization Parity Audit}
+\label{sec:phase1}
+% ------------------------------------------------------------------
+
+We evaluate localization parity across four datasets
+(BDD100K, CityPersons, EuroCity-Day, EuroCity-Night),
+three detectors (YOLOX, RetinaNet, Cascade R-CNN),
+and two demographic axes (gender, age).
+For each dataset--detector pair we compute the mean IoU gap
+(weaker group minus reference group) using a greedy, confidence-sorted
+matching procedure with an IoU$\geq$0.5 threshold,
+and test significance with a two-sided Mann--Whitney~U test.
+
+\paragraph{Gender axis.}
+Across all 12 dataset--detector combinations,
+female pedestrians have lower localization IoU than male pedestrians
+in every single cell (12/12 negative gaps).
+Eleven of the 12 gaps reach statistical significance ($p{<}0.05$);
+the sole exception is CityPersons with Cascade R-CNN ($-0.49$~pp, $p=0.11$).
+Gaps range from $-0.49$~pp (CityPersons, Cascade R-CNN)
+to $-2.47$~pp (EuroCity-Night, RetinaNet),
+with a mean of $-1.40$~pp across all cells.
+BDD100K shows consistently large gaps
+($-2.16$, $-2.02$, $-2.32$~pp for YOLOX, RetinaNet, Cascade R-CNN respectively),
+as does EuroCity-Night
+($-1.81$, $-2.47$, $-1.59$~pp).
+Results are summarised in \cref{fig:phase1}.
+
+\paragraph{Age axis.}
+Child pedestrians have lower localization IoU than adults in all 12 cells,
+with 11 reaching significance.
+Gaps are substantially larger than on the gender axis,
+ranging from $-1.64$~pp (BDD100K, RetinaNet, $p=0.097$)
+to $-4.55$~pp (EuroCity-Day, YOLOX, $p{<}0.001$),
+with a mean of $-3.27$~pp.
+EuroCity-Night shows the most severe age disparity across all three detectors
+($-4.35$, $-4.34$, $-4.44$~pp).
+
+\begin{table}[t]
+  \centering
+  \caption{Phase~1 LP audit, gender axis. Gap = female minus
+    male mean IoU (pp). $\dagger$~$p{<}0.05$, two-sided
+    Mann--Whitney~U. All 12 gaps are negative; 11/12
+    statistically significant.}
+  \label{tab:phase1gender}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Dataset & Detector & Gap (pp) \\
+    \midrule
+    BDD100K      & YOLOX         & $-2.16\dagger$ \\
+    BDD100K      & RetinaNet     & $-2.02\dagger$ \\
+    BDD100K      & Cascade R-CNN & $-2.32\dagger$ \\
+    \addlinespace
+    CityPersons  & YOLOX         & $-0.98\dagger$ \\
+    CityPersons  & RetinaNet     & $-0.71\dagger$ \\
+    CityPersons  & Cascade R-CNN & $-0.49\phantom{\dagger}$ \\
+    \addlinespace
+    EuroCity-D   & YOLOX         & $-0.67\dagger$ \\
+    EuroCity-D   & RetinaNet     & $-0.65\dagger$ \\
+    EuroCity-D   & Cascade R-CNN & $-0.98\dagger$ \\
+    \addlinespace
+    EuroCity-N   & YOLOX         & $-1.81\dagger$ \\
+    EuroCity-N   & RetinaNet     & $-2.47\dagger$ \\
+    EuroCity-N   & Cascade R-CNN & $-1.59\dagger$ \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Mean}} & $-1.40$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Phase~1 LP audit, age axis. Gap = child minus
+    adult mean IoU (pp). $\dagger$~$p{<}0.05$, two-sided
+    Mann--Whitney~U. All 12 gaps are negative; 11/12
+    statistically significant.}
+  \label{tab:phase1age}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Dataset & Detector & Gap (pp) \\
+    \midrule
+    BDD100K      & YOLOX         & $-1.92\dagger$ \\
+    BDD100K      & RetinaNet     & $-1.64\phantom{\dagger}$ \\
+    BDD100K      & Cascade R-CNN & $-2.83\dagger$ \\
+    \addlinespace
+    CityPersons  & YOLOX         & $-2.91\dagger$ \\
+    CityPersons  & RetinaNet     & $-3.11\dagger$ \\
+    CityPersons  & Cascade R-CNN & $-3.48\dagger$ \\
+    \addlinespace
+    EuroCity-D   & YOLOX         & $-4.55\dagger$ \\
+    EuroCity-D   & RetinaNet     & $-2.49\dagger$ \\
+    EuroCity-D   & Cascade R-CNN & $-3.17\dagger$ \\
+    \addlinespace
+    EuroCity-N   & YOLOX         & $-4.35\dagger$ \\
+    EuroCity-N   & RetinaNet     & $-4.34\dagger$ \\
+    EuroCity-N   & Cascade R-CNN & $-4.44\dagger$ \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Mean}} & $-3.27$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Confounder Control via Scale Stratification}
+\label{sec:confounder}
+% ------------------------------------------------------------------
+
+Female and child pedestrians tend to occupy smaller image regions than
+their reference counterparts, and smaller objects are inherently harder
+to localize precisely~\cite{lin2017focal}.
+A naive aggregate gap could therefore reflect scale confounding
+rather than a genuine demographic disparity.
+To rule this out we apply the ICON$^2$ stratification procedure:
+for each image we bin all ground-truth instances into
+\emph{short} ($\leq$33rd height percentile),
+\emph{medium} (34th--66th), and \emph{tall} ($\geq$67th) strata,
+and recompute IoU gaps within each stratum separately.
+
+Under this within-scale comparison the gender gap survives in
+35 of 36 cells (4 datasets $\times$ 3 detectors $\times$ 3 scale bins),
+with a mean gap of $-1.43$~pp---virtually identical to the unstratified
+mean of $-1.40$~pp.
+The sole exception is CityPersons / YOLOX / tall instances,
+where female IoU exceeds male IoU by a negligible $+0.06$~pp.
+For age, 24 of 30 within-scale cells remain negative
+(child $<$ adult), confirming that the age disparity is likewise
+not an artifact of children being shorter in frame.
+We conclude that the observed localization gaps reflect a genuine
+demographic effect that persists after controlling for object scale.
+
+% ------------------------------------------------------------------
+\subsection{DWBBR Training Dynamics}
+\label{sec:training}
+% ------------------------------------------------------------------
+
+We train DWBBR and an identically configured baseline
+(YOLOv8n, BDD100K subset, 50 epochs, $\text{lr}_0=0.01$,
+image size 416, batch 8; augmentation locked as described in \cref{sec:method})
+and track per-group training CIoU after each epoch via
+the \texttt{on\_fit\_epoch\_end} callback.
+
+\paragraph{Gap convergence.}
+At epoch~1, the female--male training CIoU gap is $-2.82$~pp.
+Under DWBBR this gap narrows monotonically to $-1.50$~pp by epoch~50---a
+$46.8\%$ relative reduction over the course of training.
+\Cref{fig:convergence} plots this trajectory alongside the female
+loss weight $w_{\text{female}}$, which decays from $1.039$ at epoch~1
+to $1.017$ at epoch~50 as the gap self-corrects.
+The weight decay is a natural property of the DWBBR formulation:
+as the IoU ratio between groups approaches unity,
+the implied weight approaches the global normalization constant.
+
+\paragraph{Baseline comparison.}
+The baseline detector's per-group training CIoU is not tracked
+(stock \texttt{DetectionTrainer} without callbacks),
+so a direct epoch-matched training comparison is unavailable.
+All model comparisons reported in \cref{sec:val} are therefore
+performed on held-out validation data using saved checkpoints,
+not on training metrics.
+
+% ------------------------------------------------------------------
+\subsection{Validation Set Evaluation}
+\label{sec:val}
+% ------------------------------------------------------------------
+
+We evaluate DWBBR (best checkpoint, epoch~24, val mAP$_{50}=0.789$)
+against the baseline (best checkpoint, epoch~33, val mAP$_{50}=0.795$)
+on the 423-image BDD100K validation subset.
+For each predicted box matched to a ground-truth box
+at IoU$\geq$0.5 we record the CIoU score and the demographic codes of the
+ground-truth instance, then compute per-group mean CIoU with 95\% confidence
+intervals (Student's $t$, two-sided) and Mann--Whitney~U tests
+(one-sided, $H_1$: DWBBR $>$ baseline for the weaker group).
+Results are shown in \cref{fig:valciou}.
+
+\paragraph{Gender.}
+On the validation set, DWBBR female CIoU is $0.7715$
+(95\%~CI $[0.760, 0.783]$, $n{=}374$)
+compared with $0.7790$ for the baseline
+($[0.768, 0.790]$, $n{=}376$).
+Male CIoU is $0.7990$ (DWBBR) versus $0.7942$ (baseline).
+The female--male gap is $-2.74$~pp under DWBBR versus $-1.52$~pp
+under the baseline---a \emph{widening} of $1.22$~pp ($79.9\%$ relative).
+The Mann--Whitney test finds no significant improvement in female CIoU
+($U{=}68{,}649$, $p{=}0.71$).
+
+\paragraph{Age.}
+Child CIoU is $0.7738$ (DWBBR, $n{=}17$, 95\%~CI $[0.717, 0.831]$)
+versus $0.7816$ (baseline, $n{=}16$, $[0.710, 0.853]$).
+Adult CIoU is $0.7882$ (DWBBR) versus $0.7847$ (baseline).
+The child--adult gap is $-1.43$~pp (DWBBR) versus $-0.31$~pp (baseline).
+Both gaps are statistically inconclusive owing to the small number of
+child instances in the validation subset ($n{=}17/16$);
+no significance claims are made for the age axis.
+
+\paragraph{Robustness checks.}
+Three diagnostics confirm the result is not an artifact of
+checkpoint or instance selection.
+\emph{(i)~Same-epoch check.}
+Comparing both models at epoch~50 (last.pt),
+the female gap remains $-2.33$~pp (DWBBR) versus $-1.71$~pp (baseline),
+ruling out epoch-selection bias.
+\emph{(ii)~Instance overlap.}
+Of the female ground-truth instances matched by DWBBR and baseline,
+88.4\% are identical (352 shared out of 398 in the union).
+On these shared instances, DWBBR achieves a mean CIoU of $0.7775$
+versus $0.7859$ for the baseline---confirming that DWBBR localises the same
+pedestrians less precisely, not merely a different subset.
+\emph{(iii)~DWBBR-exclusive instances.}
+The 22 instances matched only by DWBBR have mean CIoU $0.677$;
+the 24 matched only by the baseline have mean CIoU $0.678$.
+The near-identical CIoU on model-exclusive instances rules out
+selection bias as an explanation for the gap difference.
+
+\paragraph{Fairness--generalization gap.}
+DWBBR demonstrably closes the \emph{training} CIoU gap
+($-2.82$~pp $\to$ $-1.50$~pp, $-46.8\%$ relative),
+yet this improvement does not transfer to the validation set,
+where the female gap \emph{widens} relative to the unmodified baseline.
+We attribute this to a \textbf{fairness--generalization gap}:
+the loss reweighting encourages the model to fit the female training
+distribution more tightly, but the distributional shift between the
+BDD100K training and validation subsets is not uniform across gender,
+so the within-training alignment does not generalize.
+This finding is consistent with prior observations that group-level
+reweighting can amplify generalization disparities when
+train--test demographic distributions are mismatched~\cite{sagawa2020distributionally}.
+We report this result transparently as a finding rather than a failure,
+and identify it as an open problem for future work.
+
+\paragraph{Multi-seed robustness.}
+To assess reproducibility, we repeat the BDD100K experiment with
+three random seeds (42, 123, 7) using identical hyperparameters.
+The baseline female--male val gap is stable across seeds
+(mean $-1.78 \pm 0.48$\,pp).
+Under DWBBR, the mean gap narrows to $-1.36 \pm 0.63$\,pp
+($23.6\%$ relative reduction), but variance increases.
+Crucially, the DWBBR best checkpoint epoch varies across seeds
+(epochs 15, 17, 21) while the baseline is more stable
+(epochs 17, 24, 34), revealing that demographic weight updates
+introduce checkpoint-selection instability not controlled by the
+random seed.
+This suggests that mAP-based checkpoint selection is misaligned
+with the fairness objective: a checkpoint that maximizes detection
+accuracy may not be the checkpoint where the localization parity
+gap is smallest.
+Fairness-aware checkpoint selection is identified as a concrete
+direction for future work.
+
+\begin{table}[t]
+  \centering
+  \caption{Validation CIoU by group (BDD100K val subset,
+    423 images). Gap = weaker minus reference group (pp),
+    reported on the weaker-group row only. 95\%~CI via
+    Student's $t$ (two-sided). One-sided Mann--Whitney~U:
+    female improvement $p{=}0.71$ (ns); age axis
+    inconclusive ($n{=}17/16$).}
+  \label{tab:val}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Group & Model & $n$ & CIoU & 95\% CI & Gap (pp) \\
+    \midrule
+    Male   & Baseline & 555 & 0.7942 & ---              & ---     \\
+    Female & Baseline & 376 & 0.7790 & $[0.768, 0.790]$ & $-1.52$ \\
+    Male   & DWBBR    & 555 & 0.7990 & ---              & ---     \\
+    Female & DWBBR    & 374 & 0.7715 & $[0.760, 0.783]$ & $-2.74$ \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Mean across seeds (42, 123, 7)}} \\
+    \textit{Female--Male} & Baseline & --- & --- & --- & $-1.78 \pm 0.48$ \\
+    \textit{Female--Male} & DWBBR    & --- & --- & --- & $-1.36 \pm 0.63$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

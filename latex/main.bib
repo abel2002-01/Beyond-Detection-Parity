@@ -1,0 +1,172 @@
+﻿% ============================================================
+%  main.bib — Beyond Detection Parity
+%  14 references, organised by section
+% ============================================================
+
+% ---------- Fairness in Detection -----------------------------
+
+@article{li2025bias,
+  title     = {Bias behind the wheel: Fairness testing of autonomous driving systems},
+  author    = {Li, Xinyue and Chen, Zhenpeng and Zhang, Jie M and Sarro, Federica
+               and Zhang, Ying and Liu, Xuanzhe},
+  journal   = {ACM Transactions on Software Engineering and Methodology},
+  volume    = {34},
+  number    = {3},
+  pages     = {1--24},
+  year      = {2025},
+  publisher = {ACM New York, NY}
+}
+
+@misc{khoshkdahan2025overallaccuracy,
+  title         = {Beyond Overall Accuracy: Pose- and Occlusion-driven Fairness
+                   Analysis in Pedestrian Detection for Autonomous Driving},
+  author        = {Khoshkdahan, Mohammad and Akbari, Arman and Akbari, Arash
+                   and Zhang, Xuan},
+  year          = {2025},
+  eprint        = {2509.26166},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+@misc{sudhakar2023icon2,
+  title         = {{ICON}$^2$: Reliably Benchmarking Predictive Inequity in
+                   Object Detection},
+  author        = {Sudhakar, Sruthi and Prabhu, Viraj and Russakovsky, Olga
+                   and Hoffman, Judy},
+  year          = {2023},
+  eprint        = {2306.04482},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+@article{wilson2019predictive,
+  title   = {Predictive inequity in object detection},
+  author  = {Wilson, Benjamin and Hoffman, Judy and Morgenstern, Jamie},
+  journal = {arXiv preprint arXiv:1902.11097},
+  year    = {2019}
+}
+
+@article{brandao2019age,
+  title   = {Age and gender bias in pedestrian detection algorithms},
+  author  = {Brandao, Martim},
+  journal = {arXiv preprint arXiv:1906.10490},
+  year    = {2019}
+}
+
+% ---------- Datasets ------------------------------------------
+
+@misc{schumann2021step,
+  title         = {A Step Toward More Inclusive People Annotations for Fairness},
+  author        = {Schumann, Candice and Wang, Susanna and Russakovsky, Olga
+                   and Sohl-Dickstein, Jascha and Moritz, Philipp and Forde, Jessica},
+  year          = {2021},
+  eprint        = {2105.02317},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+@inproceedings{yu2020bdd100k,
+  title     = {{BDD100K}: A Diverse Driving Dataset for Heterogeneous Multitask Learning},
+  author    = {Yu, Fisher and Chen, Haofeng and Wang, Xin and Xian, Wenqi and
+               Chen, Yingying and Liu, Fangchen and Madhavan, Vashisht and Darrell, Trevor},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and
+               Pattern Recognition (CVPR)},
+  pages     = {2636--2645},
+  year      = {2020}
+}
+
+@inproceedings{zhang2017citypersons,
+  title     = {{CityPersons}: A Diverse Dataset for Pedestrian Detection},
+  author    = {Zhang, Shanshan and Benenson, Rodrigo and Schiele, Bernt},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and
+               Pattern Recognition (CVPR)},
+  pages     = {3213--3221},
+  year      = {2017}
+}
+
+@article{braun2019eurocity,
+  title     = {{EuroCity Persons}: A Novel Benchmark for Person Detection in Traffic Scenes},
+  author    = {Braun, Markus and Krebs, Sebastian and Flohr, Fabian B. and Gavrila, Dariu M.},
+  journal   = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume    = {41},
+  number    = {8},
+  pages     = {1844--1861},
+  year      = {2019},
+  publisher = {IEEE}
+}
+
+% ---------- Detectors and Models ------------------------------
+
+@inproceedings{lin2017focal,
+  title     = {Focal Loss for Dense Object Detection},
+  author    = {Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and He, Kaiming
+               and Doll{\'a}r, Piotr},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
+  pages     = {2980--2988},
+  year      = {2017}
+}
+
+@article{ge2021yolox,
+  title   = {{YOLOX}: Exceeding {YOLO} Series Detectors},
+  author  = {Ge, Zheng and Liu, Songtao and Wang, Feng and Li, Zeming and Sun, Jian},
+  journal = {arXiv preprint arXiv:2107.08430},
+  year    = {2021}
+}
+
+@article{cai2019cascade,
+  title     = {Cascade {R-CNN}: High Quality Object Detection and Instance Segmentation},
+  author    = {Cai, Zhaowei and Vasconcelos, Nuno},
+  journal   = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume    = {43},
+  number    = {5},
+  pages     = {1483--1498},
+  year      = {2021},
+  publisher = {IEEE}
+}
+
+@software{jocher2023ultralytics,
+  title   = {Ultralytics {YOLO}},
+  author  = {Jocher, Glenn and Chaurasia, Ayush and Qiu, Jing},
+  year    = {2023},
+  version = {8.0.0},
+  url     = {https://github.com/ultralytics/ultralytics},
+  license = {AGPL-3.0}
+}
+
+% ---------- Fairness Theory -----------------------------------
+
+@inproceedings{sagawa2020distributionally,
+  title     = {Distributionally Robust Neural Networks for Group Shifts:
+               On the Importance of Regularization for Worst-Case Generalization},
+  author    = {Sagawa, Shiori and Koh, Pang Wei and Hashimoto, Tatsunori B. and Liang, Percy},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2020},
+  url       = {https://openreview.net/forum?id=ryxGuJrFvS}
+}
+
+@inproceedings{koh2021wilds,
+  title     = {{WILDS}: A Benchmark of in-the-Wild Distribution Shifts},
+  author    = {Koh, Pang Wei and Sagawa, Shiori and Marklund, Henrik
+               and Xie, Sang Michael and Zhang, Marvin and Balsubramani, Akshay
+               and Hu, Weihua and Yasunaga, Michihiro and Phillips, Richard Lanas
+               and Gao, Irena and others},
+  booktitle = {Proceedings of the 38th International Conference on Machine
+               Learning (ICML)},
+  pages     = {5637--5664},
+  year      = {2021},
+  publisher = {PMLR}
+}
+
+@inproceedings{liu2021just,
+  title     = {Just Train Twice: Improving Group Robustness without Training
+               Group Information},
+  author    = {Liu, Evan Z. and Haghgoo, Behzad and Chen, Annie S.
+               and Raghunathan, Aditi and Koh, Pang Wei and Sagawa, Shiori
+               and Liang, Percy and Finn, Chelsea},
+  booktitle = {Proceedings of the 38th International Conference on Machine
+               Learning (ICML)},
+  pages     = {6781--6792},
+  year      = {2021},
+  publisher = {PMLR}
+}
+

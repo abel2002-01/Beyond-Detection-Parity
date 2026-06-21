@@ -1,0 +1,36 @@
+\begin{abstract}
+Fairness in pedestrian detection has been studied almost
+exclusively through the lens of detection recall---whether
+a person is detected at all. We identify a complementary
+and previously unmeasured dimension of inequity: bounding
+box localization quality. We define \textbf{Localization
+Parity (LP)} as the condition in which expected IoU between
+predicted and ground-truth boxes is equal across demographic
+groups, conditioned on successful detection.
+
+We conduct the first systematic LP audit across four
+datasets (BDD100K, CityPersons, EuroCity-Day, EuroCity-Night),
+three off-the-shelf detectors (YOLOX, RetinaNet, Cascade
+R-CNN), and two demographic axes (gender, age).
+Female pedestrians achieve lower localization IoU than
+male pedestrians in all 12 dataset--detector cells
+(11/12 statistically significant; mean gap $-1.40$\,pp).
+Child pedestrians are localized less precisely than adults
+in all 12 cells (11/12 significant; mean gap $-3.27$\,pp).
+Scale stratification via ICON$^2$ confirms these gaps
+persist after controlling for object size, ruling out
+scale confounding as an explanation.
+
+As a first intervention, we propose Demographic-Weighted
+Bounding Box Regression (DWBBR), a training-time loss
+modification for YOLOv8n that closes the female--male
+localization gap during training by $46.8\%$. At the primary
+random seed the val-set gap widens
+($-1.52$\,pp $\to$ $-2.74$\,pp); across three seeds the
+mean gap narrows by $23.6\%$ but variance increases and
+best-checkpoint epoch varies across seeds (15--34), revealing
+a \textbf{fairness--generalization gap}: naive loss
+reweighting cannot reliably close localization parity at
+validation time. We identify root-cause mitigation
+directions for future work.
+\end{abstract}

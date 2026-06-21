@@ -1,0 +1,57 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times New Roman
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, top=1in, bottom=1in, left=1.25in, right=1in}
+\usepackage{setspace}
+\onehalfspacing                % 1.5 spacing — academic standard
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------- Header/Footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Localization Parity in Pedestrian Detection}
+\fancyhead[R]{\small ITSC-6172}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Section formatting ----------
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\input{sec/0_frontmatter}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{sec/1_abstract}
+\input{sec/2_introduction}
+\input{sec/3_literature_review}
+\input{sec/4_research_methods}
+\input{sec/5_conceptual_framework}
+\input{sec/6_results}
+\input{sec/7_ethical_consideration}
+\input{sec/8_conclusion}
+
+\newpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

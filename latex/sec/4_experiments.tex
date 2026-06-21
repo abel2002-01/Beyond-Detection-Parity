@@ -1,0 +1,59 @@
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\paragraph{Phase~1 --- LP Audit.}
+We audit Localization Parity on four benchmarks with
+demographic (gender, age) annotations:
+\textit{BDD100K}~\cite{yu2020bdd100k},
+a large-scale dashcam driving dataset;
+\textit{CityPersons}~\cite{zhang2017citypersons},
+an urban pedestrian benchmark derived from Cityscapes;
+and \textit{EuroCity Persons}~\cite{braun2019eurocity},
+evaluated separately as day (EuroCity-D) and
+night (EuroCity-N) subsets.
+For each dataset we run three off-the-shelf detectors
+without retraining: YOLOX~\cite{ge2021yolox},
+RetinaNet~\cite{lin2017focal}, and
+Cascade R-CNN~\cite{cai2019cascade},
+yielding 12 dataset--detector cells per demographic axis.
+
+\paragraph{Phase~2/3 --- DWBBR Experiment.}
+We train DWBBR and an identically configured
+baseline (YOLOv8n, Ultralytics~\cite{jocher2023ultralytics})
+on a BDD100K training subset.
+Both models run on a single NVIDIA RTX~3050 (6\,GB VRAM)
+for 50 epochs at 416\,px resolution, batch size~8,
+initial learning rate $10^{-2}$, with all Ultralytics
+default augmentations held constant across both runs.
+The DWBBR group weights are derived from per-epoch
+training CIoU and updated via the
+\texttt{on\_fit\_epoch\_end} callback
+(see \cref{sec:method}).
+Given the insufficient child sample in the BDD100K val
+subset ($n{=}16/17$), Phase~2/3 intervention analysis is
+scoped to the gender axis; the age axis is reported as
+exploratory in \cref{sec:limitations}.
+
+\paragraph{Metrics.}
+For Phase~1 we report per-group mean IoU gap (weaker
+group minus reference, in percentage points) with
+two-sided Mann--Whitney~U significance tests
+($\alpha{=}0.05$). Confounder control follows the
+ICON$^2$ stratification procedure~\cite{sudhakar2023icon2}:
+instances are binned by within-image bounding box height
+into short ($\leq$33rd percentile), medium (34th--66th),
+and tall ($\geq$67th) strata, and gaps are recomputed
+within each stratum.
+For Phase~2/3 we report per-group mean CIoU with 95\%
+confidence intervals (Student's $t$, two-sided) on the
+423-image BDD100K validation subset, evaluated at the
+best-checkpoint epoch for each model.
+Intervention significance is tested with a one-sided
+Mann--Whitney~U test
+($H_1$: DWBBR CIoU $>$ baseline for the weaker group).
+
+\paragraph{Baselines.}
+Phase~2/3 compares (A) YOLOv8n trained without
+modification against (B) YOLOv8n trained with DWBBR.
+All other hyperparameters and augmentation settings
+are held identical between conditions.

@@ -1,0 +1,164 @@
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+\subsection{Demographic Label Quality and Informed Consent}
+
+This study relies on demographic annotations to define fairness criteria and measure
+disparities across groups. The quality and ethical status of these annotations are
+therefore central to the research. In BDD100K, the primary dataset used for
+Phase~2--3, demographic (gender) labels are third-party annotations: human
+annotators viewing photographs or video frames inferred demographic characteristics
+without any input from the people being labeled. This annotation approach raises
+three ethical concerns.
+
+First, \textbf{consent and autonomy}: The pedestrians in BDD100K were not asked to
+consent to demographic labeling or inclusion in fairness research. Their images were
+captured by dashcam cameras in traffic scenes, and the subsequent demographic
+annotation was performed without their knowledge or agreement. While BDD100K is a
+publicly released dataset, the inclusion of demographic labels creates a new use
+case---fairness research---that the original image contributors may not have
+anticipated or approved. This is a common ethical tension in datasets for fairness
+research: the datasets are public and licensed, but the addition of demographic
+labels transforms them into instruments of demographic surveillance and analysis.
+
+Second, \textbf{label accuracy and bias in annotation}: Gender labels in BDD100K are
+estimated by human annotators based on visual appearance cues (clothing, hairstyle,
+body shape). This introduces two problems. (a) The binary classification
+(male/female) does not capture non-binary gender identities; individuals who do not
+present as strictly male or female are forced into one category or left unlabeled.
+(b) Annotator bias: research in computer vision has shown that human annotators
+often use racialized visual cues (skin tone, facial features) to infer gender,
+potentially conflating race and gender. The original BDD100K annotation paper does
+not thoroughly document the annotation guidelines or consistency checks used for
+gender labeling, making it impossible to quantify the accuracy or bias in these
+labels.
+
+Third, \textbf{misalignment with self-reported identity}: Demographic identity is in
+part self-determined and in part ascribed by others. Using third-party inferred
+demographics instead of self-reported demographics creates a mismatch: we are
+measuring the detector's performance on identity as perceived by annotators, not
+identity as experienced or claimed by the people themselves. A detector that
+performs equally well on all third-party gender labels might still produce unfair
+outcomes for non-binary or gender-nonconforming individuals, because those
+individuals are not represented in the binary annotation scheme.
+
+This study acknowledges these limitations and reports results honestly despite them.
+The use of third-party demographic labels is unavoidable given the constraints of
+existing datasets, but future fairness research should prioritize datasets with
+self-reported demographic information and more inclusive classification schemes (e.g.,
+allowing non-binary gender labels, including skin tone or race categories with
+explicit consent, or using identity characteristics chosen by the people themselves).
+
+\subsection{Fairness Metrics as Proxies, Not Guarantees}
+
+Localization Parity, as defined in this study, is a proxy for fairness in bounding
+box quality. It is important to be explicit about what LP does and does not
+guarantee.
+
+\textbf{What LP measures:} LP measures whether the expected IoU (intersection over
+union) is equal across demographic groups, conditional on successful detection. A
+detector that achieves perfect LP produces bounding boxes with equal mean quality
+across demographic groups. This is a measurable, technical definition of fairness at
+a specific point in a complex system.
+
+\textbf{What LP does not guarantee:} (1) \textit{Downstream fairness:} A detector
+that achieves LP may still produce unfair outcomes in downstream applications. For
+example, if a safety system uses the bounding box to estimate collision risk, and
+the estimate function is nonlinear in IoU (perhaps very sensitive to IoU below 0.6
+but insensitive above 0.8), then equal mean IoU does not guarantee equal mean
+collision-risk estimates. (2) \textit{Preference satisfaction:} A metric that is
+``fair'' in the technical sense may not align with the preferences, values, or
+concerns of the people affected by it. Policymakers, affected communities, and
+system developers may care about different dimensions of fairness than the ones a
+metric captures. (3) \textit{Freedom from other biases:} Achieving LP does not
+eliminate all forms of bias in the system. A detector can be fair in localization
+while being unfair in detection recall, or fair in pedestrian detection while being
+unfair in the detection of other object classes or demographics. (4) \textit{Robustness
+across contexts:} A detector that achieves LP on a particular dataset may not
+achieve LP on different datasets with different visual distributions or demographic
+compositions.
+
+The present study conducts a fairness audit and proposes an intervention (DWBBR) to
+address the identified disparity. However, the responsibility for ensuring actual
+fairness in deployed systems lies not with the metric or the intervention alone, but
+with the system designers, regulators, and policymakers who must decide whether the
+measured fairness is sufficient, whether it aligns with stakeholder values, and how
+to trade off fairness against other objectives like accuracy, cost, or efficiency.
+
+\subsection{Dual-Use Concerns and Surveillance Implications}
+
+Pedestrian detection systems are used in multiple contexts, including safety-critical
+autonomous vehicles but also surveillance, tracking, and re-identification systems.
+Improving detection and localization quality can have beneficial applications (safer
+autonomous vehicles) and harmful applications (more effective mass surveillance). This
+section discusses the dual-use implications and the researchers' responsibility to
+consider them.
+
+\textbf{Beneficial uses:} Pedestrian detection is essential for autonomous vehicle
+safety. More accurate and fair localization can reduce collision risk for all
+pedestrians, with particular benefit for groups (children, small-framed individuals)
+who are harder to detect. Fairness in localization can ensure that all pedestrians
+receive equal protection regardless of demographic characteristics.
+
+\textbf{Harmful uses:} The same improvements in detection and localization can be
+used to make surveillance more effective. A detector with higher IoU and lower bias
+can make pedestrian re-identification, tracking, and crowd monitoring more reliable
+and more difficult to evade. In authoritarian contexts, these tools can be used for
+political repression, discrimination, or control. Even in democratic contexts, mass
+surveillance of pedestrians raises concerns about privacy, chilling effects on freedom
+of movement, and disparate impact on marginalized groups who are already subject to
+heightened surveillance.
+
+This research does not resolve the dual-use problem. Instead, it acknowledges it:
+improvements in fairness and accuracy in pedestrian detection have real risks as well
+as real benefits. The decision to publish or restrict this research, the decision to
+deploy fair detectors in real systems, and the decision to regulate the use of
+pedestrian detection technology are normative choices that must involve stakeholders
+beyond the research community. The authors have chosen to publish this work because we
+believe the safety benefits of fairer autonomous vehicles outweigh the surveillance
+risks in the near term, but we recognize this is a debatable position and that others
+may reach different conclusions.
+
+\subsection{Limitations of the Demographic Framing}
+
+This study examines fairness along two demographic axes: gender and age. The choice
+of these axes reflects data availability (BDD100K and EuroCity Persons have gender
+and age labels) rather than a comprehensive theory of which demographic dimensions
+matter most for fairness in pedestrian detection. This section discusses the
+limitations of this narrow demographic framing.
+
+\textbf{Intersectionality:} A young female pedestrian may face compounded fairness
+challenges that are not captured by analyzing gender and age separately. For example,
+a detector might achieve perfect fairness on the gender axis (equal performance for
+all genders) and perfect fairness on the age axis (equal performance for all ages),
+yet still be unfair on the intersection of young + female. This study does not
+conduct intersectional analysis, which is a significant limitation for a fairness
+audit.
+
+\textbf{Missing demographics:} The study does not analyze skin tone, race, disability
+status, body type, or other demographic characteristics that may influence detection
+and localization quality. Skin tone in particular is known to be correlated with
+detection accuracy in computer vision systems~\cite{wilson2019predictive}. The CVPR
+version of this research did analyze skin tone, but the sample sizes were small and
+the category system was limited; the results are not included in the course paper.
+This represents a gap in the fairness audit.
+
+\textbf{Binary gender categorization:} The study uses a binary gender classification
+(male/female) because that is what the datasets provide. Non-binary individuals are
+either misclassified into one of the two categories or excluded from analysis. A
+complete fairness study would include gender categories that reflect the full
+spectrum of gender identity, but this would require reannotating datasets with
+inclusive labels.
+
+\textbf{Demographic determinism:} By framing fairness solely in demographic terms,
+this study risks reinforcing the assumption that demographic categories are natural,
+fixed, and the primary dimensions of identity that matter. In reality, fairness
+concerns arise from multiple, intersecting sources: economic inequality, historical
+discrimination, unequal access to resources, and more. A demographic audit captures
+only one layer of these inequities and does not address the root causes.
+
+Despite these limitations, this study contributes to fairness research by adding a
+new dimension (localization quality) and showing that disparities exist even in the
+dimensions that are studied. Future work should expand the demographic dimensions
+covered, conduct intersectional analysis, and situate algorithmic fairness within the
+broader context of social equity and justice.
