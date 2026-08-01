@@ -1,0 +1,221 @@
+% Compile with: lualatex presentation_fairness.tex  (run twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{metropolis}
+\usepackage{appendixnumberbeamer}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+% --- metropolis tweaks ---
+\metroset{block=fill, sectionpage=progressbar, numbering=fraction, progressbar=foot}
+\setbeamertemplate{caption}{\insertcaption}
+\definecolor{lpaccent}{HTML}{1F6FB2}
+\setbeamercolor{alerted text}{fg=lpaccent}
+\setbeamercolor{progress bar}{fg=lpaccent}
+
+\graphicspath{{figures/}}
+
+\title{Beyond Detection Parity}
+\subtitle{A New Fairness Criterion for Pedestrian Detection}
+\author{Abel Adissu \and Anwar Gashaw \and Dawit Kindeia}
+\institute{Addis Ababa University \,\textbar\, AI Fairness}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% ------------------------------------------------------------------
+\begin{frame}{A fairness harm hiding in plain sight}
+  In an autonomous vehicle, the bounding box is not the output --- it is the
+  \textbf{input} to what comes next:
+  \[
+    \text{box} \;\rightarrow\; \text{position / distance} \;\rightarrow\;
+    \text{trajectory} \;\rightarrow\; \text{braking}.
+  \]
+  A looser box means a noisier estimate of a real person's motion.
+  \vfill
+  \alert{If one group systematically gets looser boxes, that group systematically
+  gets worse safety-critical estimates} --- even when recall is equal.
+\end{frame}
+
+\section{Two Notions of Fairness}
+
+\begin{frame}{Detection Parity vs.\ Localization Parity}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Detection Parity}\\[3pt]
+      ``Do we find everyone equally?'' (recall / miss rate)
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Localization Parity (ours)}\\[3pt]
+      ``When found, are they localized equally well?'' (mean IoU)
+    \end{column}
+  \end{columns}
+  \vfill
+  They are \alert{orthogonal}. A detector can find women and men at equal rates
+  (passes DP) yet draw systematically looser boxes for women (fails LP).
+  \vfill
+  Prior fairness audits target only DP. We introduce and measure LP.
+\end{frame}
+
+\begin{frame}{Where LP sits in the fairness taxonomy}
+  \begin{itemize}
+    \item \textbf{Group fairness} (demographic parity): equal \emph{rates}.
+    \item \textbf{Calibration}: equal score meaning across groups.
+    \item \textbf{Equal opportunity}: equal performance \emph{conditional on the
+          positive class}.
+  \end{itemize}
+  \vfill
+  \alert{LP is an equal-opportunity-style criterion on a \emph{continuous quality}
+  outcome:} equal expected box quality, conditional on a positive detection.
+  It extends group fairness from \emph{whether} to \emph{how well}.
+\end{frame}
+
+\begin{frame}{Localization Parity, defined}
+  IoU = overlap between predicted and ground-truth box (0 to 1):
+  \[
+    \mathrm{IoU}(b,\hat g)=\frac{\mathrm{Area}(b\cap\hat g)}{\mathrm{Area}(b\cup\hat g)}.
+  \]
+  LP is violated when expected IoU differs across groups, conditional on detection:
+  \[
+    \mathbb{E}[\mathrm{IoU}\mid g_a]\;\neq\;\mathbb{E}[\mathrm{IoU}\mid g_b]
+    \quad(\text{after controlling for scale}).
+  \]
+  \alert{Negative gap = the disadvantaged group gets the worse boxes.}
+\end{frame}
+
+\begin{frame}{Two design choices that make it a \emph{fairness} measure}
+  \begin{itemize}
+    \item \textbf{Condition on detection.} We are not re-measuring recall; we ask about
+          quality among those already found. This keeps LP orthogonal to DP.
+    \item \textbf{Control confounders (ICON\textsuperscript{2}).} A gap explained by
+          size is not bias. We compare like-with-like within object-size bins, so a
+          surviving gap is a genuine demographic effect.
+  \end{itemize}
+\end{frame}
+
+\section{Evidence: The Audit}
+
+\begin{frame}{Audit design}
+  \textbf{4 datasets} (BDD100K, CityPersons, EuroCity-Day/Night) $\times$
+  \textbf{3 detectors} (YOLOX, RetinaNet, Cascade R-CNN) = a \alert{12-cell} matrix,
+  across \textbf{2 axes} (gender, age).
+  \vfill
+  Off-the-shelf weights, no fine-tuning --- we measure detectors \emph{as deployed}.
+  Within-dataset, within-detector comparison cancels domain effects.
+\end{frame}
+
+\begin{frame}{Women and children are localized worse --- everywhere}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item Women worse in \alert{12/12} cells ($-1.40$ pp mean).
+        \item Children worse in \alert{12/12} cells ($-3.27$ pp mean).
+      \end{itemize}
+      Consistency across independent datasets \& architectures $\Rightarrow$
+      a property of the \emph{systems}, not a benchmark quirk.
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,keepaspectratio]{fig1_phase1_gap_bars_final.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The gap survives scale control}
+  Recompute within object-size bins (ICON\textsuperscript{2}):
+  \begin{itemize}
+    \item Gender: survives in \alert{35/36} cells.
+    \item Age: survives in \alert{24/30} cells.
+  \end{itemize}
+  \vfill
+  \alert{Even same-sized women have lower mean IoU than same-sized men.}
+  Not a size artifact --- a demographic one.
+\end{frame}
+
+\section{Can We Fix It?}
+
+\begin{frame}{DWBBR: a fairness-aware loss}
+  Upweight the box-regression loss for the worse-localized group:
+  \[
+    \mathcal{L}_{\text{DWBBR}}=\mathcal{L}_{\text{class}}
+    +\lambda\sum_i w^{g_i}\,\mathcal{L}_{\text{CIoU}}(b_i,\hat g_i),
+    \qquad w^{g}\propto \frac{1}{\overline{\mathrm{IoU}}(g)}.
+  \]
+  Inverse-to-performance weighting, re-estimated each epoch --- the Group DRO idea,
+  applied for the first time to the \emph{regression} branch.
+\end{frame}
+
+\begin{frame}{It closes the gap\dots in training}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      Training female--male gap: $-2.82 \to -1.50$ pp, a \alert{46.8\%} reduction.
+      The mechanism does exactly what it should --- in-sample.
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,keepaspectratio]{fig2_training_gap_convergence_final.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\dots but not at inference: the fairness--generalization gap}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item Primary seed: gap \alert{widens} $-1.52\to-2.74$ pp.
+        \item 3 seeds: mean narrows only \alert{23.6\%}, variance up.
+      \end{itemize}
+      Matches Group DRO theory: reweighting can \emph{amplify} generalization
+      disparities under demographic train--test shift.
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,keepaspectratio]{fig3_val_ciou_comparison_final.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Ethics \& Takeaways}
+
+\begin{frame}{Ethical considerations}
+  \begin{itemize}
+    \item \textbf{Labels.} Third-party, inferred, binary gender --- no consent, not
+          quantifiable for accuracy, blind to non-binary identity.
+    \item \textbf{Proxy, not guarantee.} Equal mean IoU $\neq$ equal downstream risk.
+    \item \textbf{Dual use.} Better, fairer detection aids safety \emph{and}
+          surveillance --- a tension we name, not resolve.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limits of the framing}
+  \begin{itemize}
+    \item Only gender and age --- no skin tone, no \alert{intersectional} analysis.
+    \item Conditioning on detection is a selection step (a collider) --- bounded by
+          our exclusive-instance check, not eliminated.
+    \item Demographic labels share a single annotation source.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What should practitioners do?}
+  \begin{enumerate}
+    \item \textbf{Audit localization parity} --- it is real, scale-robust, and invisible
+          to every current benchmark.
+    \item \textbf{Do not trust naive reweighting} --- it can close training gaps and
+          fail (or backfire) at inference.
+    \item \textbf{Make checkpoint selection fairness-aware} --- the most accurate
+          checkpoint is not the fairest.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[standout]
+  Every prior audit asks: \emph{is the person found, equally?}\\[6pt]
+  We ask: \emph{when found, is the box equally tight?}\\[12pt]
+  A new, measurable, safety-relevant fairness criterion --- and an honest open problem.\\[14pt]
+  \textbf{Thank you --- questions?}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this code or its findings, please cite it as below."
+title: "Beyond Detection Parity: Localization Parity in Pedestrian Detection"
+type: software
+version: 0.1.0
+date-released: 2026-08-01
+url: "https://github.com/abel2002-01/Beyond-Detection-Parity"
+license: MIT
+authors:
+  - given-names: Abel
+    family-names: Adissu
+    email: abel.adissu-ug@aau.edu.et
+    affiliation: "College of Technology and Built Environment, Addis Ababa University"
+  - given-names: Anwar
+    family-names: Gashaw
+    email: anwar.gashaw-ug@aau.edu.et
+    affiliation: "College of Technology and Built Environment, Addis Ababa University"
+  - given-names: Dawit
+    family-names: Kindeia
+    email: dawit.kindeia-ug@aau.edu.et
+    affiliation: "College of Technology and Built Environment, Addis Ababa University"
+  - given-names: Elefelious
+    family-names: Getachew
+    email: elefelious.getachew@aau.edu.et
+    affiliation: "College of Technology and Built Environment, Addis Ababa University"
+  - given-names: Beakal
+    family-names: Gizachew
+    email: beakal.gizachew@aau.edu.et
+    affiliation: "College of Technology and Built Environment, Addis Ababa University"
+abstract: >
+  Research toolkit for measuring and mitigating localization disparity in
+  pedestrian detectors across demographic groups (gender, age, skin tone).
+  Introduces Localization Parity (LP), a fairness criterion on bounding-box
+  IoU conditional on detection, and Demographic-Weighted Bounding Box
+  Regression (DWBBR), a training-time intervention for closing LP gaps.
+keywords:
+  - algorithmic fairness
+  - pedestrian detection
+  - object detection
+  - localization parity
+  - computer vision

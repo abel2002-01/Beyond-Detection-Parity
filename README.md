@@ -68,8 +68,17 @@ pip install -e .              # install the bdp package
 The `artifact/` directory (~59 GB of dataset zips, extracted images, and
 training subsets) is **not tracked in git**. Phase 1 expects the Li et al.
 (2025) demographic-labeled GT/DT files under
-`artifact/data/labels/RQ1_overall/`. Update paths in
-[`config/config.yaml`](config/config.yaml) to point at your local copy.
+`artifact/data/labels/RQ1_overall/`. `config/config.yaml` paths are relative
+to the repo root by default; override them with an absolute path if your
+local `artifact/` copy lives elsewhere.
+
+Source datasets (each requires separate registration/license agreement with
+its original publisher; this repo does not redistribute them):
+
+- **BDD100K** — https://bdd-data.berkeley.edu/ (Yu et al., CVPR 2020)
+- **CityPersons** — https://github.com/cvgroup-njust/CityPersons (Zhang et al., CVPR 2017; derived from Cityscapes)
+- **EuroCity Persons** — https://eurocity-dataset.tudelft.nl/ (Braun et al., TPAMI 2019)
+- **Demographic labels** — Li et al., "Bias Behind the Wheel" (ACM TOSEM, 2025); labels obtained per that paper's data-availability terms.
 
 ## Usage
 

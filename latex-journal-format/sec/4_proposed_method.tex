@@ -1,0 +1,88 @@
+\section{Proposed Method}
+\label{sec:method}
+
+Fairness in pedestrian detection has almost always been treated as a detection problem, recall, miss rate, average precision, and that framing stops at the moment a detection is confirmed. Once a box exists, its geometry feeds everything downstream: in a self-driving car, position, distance, predicted trajectory, and braking urgency are all read directly off the box coordinates, so a loose box distorts every estimate built on top of it regardless of whether the pedestrian was correctly \emph{found}. Figure~\ref{fig:framework} sketches the two-phase design that follows from this observation: Phase~1 establishes whether a systematic localization gap exists across datasets and detectors under confounder control, and Phase~2--3 tests whether a targeted training-time intervention can close that gap and whether the improvement generalizes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/conceptual_framework}
+  \caption[System architecture: the two-phase Localization Parity pipeline.]{System architecture of the proposed framework. Phase~1 audits Localization Parity across four datasets and three detectors with ICON$^2$ confounder control (Section~\ref{sec:results}); Phase~2--3 trains and validates Demographic-Weighted Bounding Box Regression (DWBBR) to test whether a loss-reweighting intervention closes the audited gap and whether that closure survives on held-out data.}
+  \label{fig:framework}
+\end{figure}
+
+\subsection{Localization Parity: Formal Definition}
+\label{sec:lp-def}
+
+Localization Parity (LP) is a fairness criterion on box-regression quality, evaluated only over instances a detector has already found. Let $\mathcal{D} = \{(b_i, \hat{g}_i, g_i)\}$ denote the set of detected instances, where $b_i$ is the predicted box, $\hat{g}_i$ the matched ground-truth box, and $g_i \in \{g_1,\ldots,g_k\}$ the demographic group of instance $i$. Every variable maps to an operational quantity a detector actually produces: $b_i$ and $\hat{g}_i$ are pixel-space bounding boxes, and $g_i$ is a demographic label attached to the ground-truth annotation. The Intersection over Union of a detection is
+\begin{equation*}
+  \text{IoU}(b_i, \hat{g}_i) = \frac{\text{Area}(b_i \cap \hat{g}_i)}{\text{Area}(b_i \cup \hat{g}_i)} \in [0,1],
+\end{equation*}
+a single score that folds in both centering error and sizing error. LP is violated when expected IoU differs across groups, conditional on detection:
+\begin{equation}
+  \label{eq:lp}
+  \mathbb{E}\bigl[\mathrm{IoU}(b_i,\hat{g}_i) \mid g_i = g_a\bigr]
+  \;\neq\;
+  \mathbb{E}\bigl[\mathrm{IoU}(b_i,\hat{g}_i) \mid g_i = g_b\bigr]
+\end{equation}
+for any $a \neq b$, after controlling for instance scale, which we operationalize via ICON$^2$ height-percentile stratification (Section~\ref{sec:results}) so that a surviving gap cannot be attributed to a group's average object size. We report the gap with a fixed sign,
+\begin{equation*}
+  \Delta \text{IoU} = \mathbb{E}[\text{IoU} \mid g_a] - \mathbb{E}[\text{IoU} \mid g_b],
+\end{equation*}
+where $g_a$ is the privileged group (male, adult) and $g_b$ the disadvantaged group (female, child); a negative $\Delta\text{IoU}$ means $g_b$ receives systematically worse boxes. LP is orthogonal to detection parity: detection parity constrains $g_i$'s probability of appearing in $\mathcal{D}$ at all (recall), while LP constrains the quality of $b_i$ conditional on $g_i \in \mathcal{D}$. A detector can satisfy one and violate the other, so both are required for a complete fairness picture; we focus on LP because it is the one no prior audit measures.
+
+\subsection{Demographic-Weighted Bounding Box Regression (DWBBR)}
+\label{sec:dwbbr}
+
+DWBBR closes an LP gap by making the box-regression loss more expensive for the group currently localized worst, following the Group-DRO principle of weighting each group inversely to its current performance~\cite{sagawa2020distributionally}, applied here to the regression branch rather than the classification branch. Standard YOLO training minimizes
+\begin{equation*}
+  \mathcal{L}_{\text{standard}} = \mathcal{L}_{\text{class}} + \lambda \mathcal{L}_{\text{reg}},
+\end{equation*}
+where $\mathcal{L}_{\text{reg}}$ is a per-instance CIoU regression loss and $\lambda$ balances the two terms. DWBBR modifies only the regression term, scaling each instance's contribution by a group weight $w^{g_i}$:
+\begin{equation}
+  \label{eq:dwbbr}
+  \mathcal{L}_{\text{DWBBR}} = \mathcal{L}_{\text{class}} + \lambda \sum_{i} w^{g_i} \cdot \mathcal{L}_{\text{CIoU}}(b_i, \hat{g}_i).
+\end{equation}
+At the end of training epoch $t$, we compute the per-group mean training CIoU,
+\begin{equation*}
+  \overline{\mathrm{CIoU}}_t(g) = \frac{1}{n_g(t)} \sum_{i:\, g_i = g} \mathrm{CIoU}_t(b_i, \hat{g}_i),
+\end{equation*}
+and set next-epoch weights inversely proportional to it, normalized to sum to one across groups:
+\begin{equation}
+  \label{eq:weight-update}
+  w^{g}(t+1) = \frac{1 / \overline{\mathrm{CIoU}}_t(g)}{\sum_{g'} 1 / \overline{\mathrm{CIoU}}_t(g')}.
+\end{equation}
+Weights start uniform ($w^g = 1/k$ for all $g$) at epoch 1 and re-equilibrate every epoch as the per-group gap narrows or widens, so a group at lower mean IoU is always assigned proportionally more weight without requiring a hand-tuned schedule.
+
+\subsection{Algorithmic Blueprint}
+\label{sec:algo}
+
+Algorithm~\ref{alg:dwbbr} details the full DWBBR training loop, implemented as a subclass of the Ultralytics \texttt{Trainer} that overrides the \texttt{on\_fit\_epoch\_end} callback to recompute group weights and applies the per-instance scaling in the regression forward pass before backpropagation. No architectural changes are made to the detector; DWBBR is a loss-level intervention only. The per-epoch weight recomputation (lines 9--11) is an $O(n)$ pass over the $n$ training instances already visited during the forward pass, so it adds no asymptotic overhead over standard YOLO training, which is itself $O(n)$ per epoch; the added cost in practice is a single reduction over per-instance CIoU values already computed for the loss.
+
+\begin{algorithm}[htbp]
+\caption{Demographic-Weighted Bounding Box Regression (DWBBR)}
+\label{alg:dwbbr}
+\begin{algorithmic}[1]
+\Require Training set $\mathcal{D}_{\text{train}} = \{(x_i, \hat{b}_i, g_i)\}_{i=1}^{n}$, group set $\mathcal{G}$, initial detector weights $\theta_0$, epochs $T$, learning-rate schedule $\eta_t$, loss balance $\lambda$
+\Ensure Trained detector weights $\theta_T$
+\State $w^{g} \gets 1/|\mathcal{G}|$ for all $g \in \mathcal{G}$ \Comment{uniform initial weights}
+\For{$t = 1$ \textbf{to} $T$}
+  \For{each minibatch $B \subset \mathcal{D}_{\text{train}}$}
+    \State $\{b_i\}_{i \in B} \gets \text{Forward}(\theta_{t-1}, \{x_i\}_{i \in B})$
+    \State $\mathcal{L}_{\text{class}} \gets$ classification loss over $B$
+    \State $\mathcal{L}_{\text{reg}} \gets \sum_{i \in B} w^{g_i} \cdot \mathcal{L}_{\text{CIoU}}(b_i, \hat{b}_i)$ \Comment{Eq.~\ref{eq:dwbbr}}
+    \State $\mathcal{L} \gets \mathcal{L}_{\text{class}} + \lambda \mathcal{L}_{\text{reg}}$
+    \State $\theta \gets \theta - \eta_t \nabla_\theta \mathcal{L}$ \Comment{backpropagation}
+  \EndFor
+  \For{each $g \in \mathcal{G}$}
+    \State $\overline{\mathrm{CIoU}}_t(g) \gets$ mean training CIoU over instances of group $g$ at epoch $t$
+  \EndFor
+  \For{each $g \in \mathcal{G}$}
+    \State $w^{g} \gets \bigl(1/\overline{\mathrm{CIoU}}_t(g)\bigr) \big/ \sum_{g'} \bigl(1/\overline{\mathrm{CIoU}}_t(g')\bigr)$ \Comment{Eq.~\ref{eq:weight-update}}
+  \EndFor
+  \State Evaluate $\theta_t$ on held-out validation set; log per-group validation CIoU and $\Delta\text{IoU}$
+\EndFor
+\State \Return $\theta_T$
+\end{algorithmic}
+\end{algorithm}
+
+We select CIoU over an unweighted L1/L2 coordinate loss because a fixed pixel error means very different things for a small box than a large one, whereas CIoU is scale-invariant and directly aligned with the IoU metric used to grade LP. The baseline against which DWBBR is compared is plain YOLOv8n trained with an unweighted regression loss ($w^g \equiv 1$ for all $g$, i.e.\ Algorithm~\ref{alg:dwbbr} with lines 9--11 removed); we do not compare against oversampling, full Group DRO, or adversarial debiasing, since the goal of this study is to characterize whether the simplest possible reweighting intervention generalizes, not to find the best-performing intervention.

@@ -3,13 +3,16 @@ project:
   seed: 42
   version: "0.1.0"
 
+# All paths below are relative to the repository root — run scripts (e.g.
+# `python -m bdp.phase1.measure_iou_gap`) from the project root directory,
+# or override these with an absolute path to your local `artifact/` copy.
 paths:
-  data_root:    "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data"
+  data_root:    "artifact/data"
   # labels_dir is the root that contains RQ1_overall/ and RQ2_partitioned/
-  labels_dir:   "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data/labels"
-  images_dir:   "C:/Users/LENOVO/Desktop/Beyond Detection Parity/artifact/data/overall/overall"
-  outputs_dir:  "C:/Users/LENOVO/Desktop/Beyond Detection Parity/outputs"
-  figures_dir:  "C:/Users/LENOVO/Desktop/Beyond Detection Parity/figures"
+  labels_dir:   "artifact/data/labels"
+  images_dir:   "artifact/data/overall/overall"
+  outputs_dir:  "outputs"
+  figures_dir:  "figures"
 
 # Actual dataset directory names as they appear on disk (from Li et al. zip)
 datasets:
