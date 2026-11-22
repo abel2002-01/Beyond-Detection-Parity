@@ -11,7 +11,7 @@ Outputs (in a timestamped directory under outputs/):
   environment.txt              — pip freeze snapshot
 
 Usage:
-  # Full run (all 10 folds, BDD100K, YOLOX, skin-tone axis)
+  # Full run (fold 0; the 10 Li et al. folds are identical copies), BDD100K, YOLOX, skin-tone axis
   python -m bdp.phase1.measure_iou_gap
 
   # Quick pipeline test on 100 images
@@ -254,7 +254,10 @@ def main() -> None:
 
     # -- Load matched pairs ---------------------------------------------------
     labels_dir = Path(cfg["paths"]["labels_dir"])
-    folds = list(range(p1["num_folds"])) if not args.dry_run else [0]
+    # Li et al.'s results_0 ... results_9 folders are byte-identical copies of one
+    # detector run, so pooling them would count every pedestrian 10 times and
+    # shrink p-values and CIs. Use fold 0 only (same as batch_analysis.py).
+    folds = [0]
 
     logger.info(f"Loading matched pairs (folds={folds}) ...")
     df = load_matched_pairs(

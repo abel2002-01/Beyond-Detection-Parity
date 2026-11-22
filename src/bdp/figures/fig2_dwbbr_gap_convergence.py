@@ -6,7 +6,7 @@ female instance weight on secondary y-axis (right), across 50 epochs.
 Horizontal dashed reference line at y=0.
 
 CVPR style: Times New Roman, 3.25 in wide, 300 DPI, no chart title.
-Output: figures/fig2_dwbbr_gap_convergence.{pdf,png}
+Output: figures/fig2_training_gap_convergence_final.{pdf,png}
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def main() -> None:
     fig.tight_layout(pad=0.4)
 
     for ext in ("pdf", "png"):
-        path = OUT_DIR / f"fig2_dwbbr_gap_convergence.{ext}"
+        path = OUT_DIR / f"fig2_training_gap_convergence_final.{ext}"
         fig.savefig(path, dpi=DPI, bbox_inches="tight")
         print(f"Saved: {path}")
 

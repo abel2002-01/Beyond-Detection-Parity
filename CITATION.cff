@@ -28,11 +28,12 @@ authors:
     email: beakal.gizachew@aau.edu.et
     affiliation: "College of Technology and Built Environment, Addis Ababa University"
 abstract: >
-  Research toolkit for measuring and mitigating localization disparity in
-  pedestrian detectors across demographic groups (gender, age, skin tone).
-  Introduces Localization Parity (LP), a fairness criterion on bounding-box
-  IoU conditional on detection, and Demographic-Weighted Bounding Box
-  Regression (DWBBR), a training-time intervention for closing LP gaps.
+  Code and results for measuring localization disparity in pedestrian
+  detectors across demographic groups (gender and age). Introduces
+  Localization Parity (LP), a fairness criterion on bounding-box IoU
+  conditional on detection, and tests Demographic-Weighted Bounding Box
+  Regression (DWBBR), a training-time loss reweighting whose training-set
+  gains did not carry over to held-out data.
 keywords:
   - algorithmic fairness
   - pedestrian detection

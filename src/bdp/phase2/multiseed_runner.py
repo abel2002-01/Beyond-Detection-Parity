@@ -1,6 +1,12 @@
 """
 Multi-seed runner — Fix 4 (Option A).
 
+WARNING: do not use main() to reproduce the paper. It trains all six models one
+after another in ONE Python process, and every run after the first starts from
+a different state even with the same seed, so its seed labels cannot be
+reproduced. Use src/bdp/phase2/fresh_multiseed.py (one process per run).
+This module is kept for its helpers (_base_overrides, eval_gender_gap).
+
 Trains baseline + DWBBR for each seed in SEEDS, then evaluates per-group
 val CIoU for every run and prints a summary table.
 

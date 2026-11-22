@@ -68,6 +68,28 @@ notebooks/*.ipynb
 *.brf
 
 # ---------------------------------------------------------------------------
+# Local only: paper drafts, other venues' versions, review material.
+# This repository is the code and results release for the conference paper.
+# ---------------------------------------------------------------------------
+latex/
+latex-for-class-submission/
+latex-journal-format/
+Final_Deliverables/
+/main.tex
+/main.pdf
+/Anwar2.pdf
+/anwar.pdf
+/re-write.md
+/re-write-prompt.txt
+*.zip
+# Figure copies renamed for the paper build (the scripted originals are kept)
+figures/fig1_framework.png
+figures/fig2_audit.png
+figures/fig3_training.png
+figures/fig4_validation.png
+figures/fig5_qualitative.png
+
+# ---------------------------------------------------------------------------
 # OS / IDE
 # ---------------------------------------------------------------------------
 .DS_Store

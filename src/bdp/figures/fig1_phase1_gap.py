@@ -21,7 +21,9 @@ import matplotlib.patches as mpatches
 import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DATA_CSV     = PROJECT_ROOT / "outputs" / "phase1_batch_20260520_022214" / "batch_results_wide.csv"
+# Latest Phase 1 batch run (outputs/phase1_batch_<timestamp>/), as written by
+# python -m bdp.phase1.batch_analysis
+DATA_CSV     = sorted((PROJECT_ROOT / "outputs").glob("phase1_batch_2*"))[-1] / "batch_results_wide.csv"
 OUT_DIR      = PROJECT_ROOT / "figures"
 
 # ── CVPR style globals ────────────────────────────────────────────────────────

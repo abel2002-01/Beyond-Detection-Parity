@@ -40,7 +40,8 @@ phase1:
   primary_dataset: bdd100k           # only dataset with skin-tone labels
   primary_detector: yolox
   primary_demographic: skin          # most interesting axis first
-  num_folds: 10                      # results_0 … results_9 in Li et al.
+  num_folds: 10                      # results_0 … results_9 in Li et al. are identical
+                                     # copies; all analyses use fold 0 only
   dry_run_n: 100                     # images to use in --dry_run mode
   # Bins calibrated to the actual Li et al. instance height distribution.
   # All annotated pedestrians are >=114 px tall (faces must be legible for
